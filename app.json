@@ -1,0 +1,42 @@
+{
+  "expo": {
+    "name": "AI Krishna",
+    "slug": "ai-krishna",
+    "scheme": "krishna",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "dark",
+    "newArchEnabled": false,
+    "splash": {
+      "backgroundColor": "#070617",
+      "resizeMode": "contain"
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.aikrishna.app",
+      "infoPlist": {
+        "NSMicrophoneUsageDescription": "Krishna needs the microphone so you can speak with him in voice mode.",
+        "UIBackgroundModes": ["audio"]
+      }
+    },
+    "android": {
+      "package": "com.aikrishna.app",
+      "adaptiveIcon": {
+        "backgroundColor": "#070617"
+      },
+      "permissions": ["RECORD_AUDIO"]
+    },
+    "plugins": [
+      "expo-router",
+      "expo-font",
+      "expo-secure-store",
+      [
+        "expo-video",
+        { "supportsBackgroundPlayback": false, "supportsPictureInPicture": false }
+      ]
+    ],
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
+}
