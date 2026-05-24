@@ -1,0 +1,3 @@
+# brain.md is copied in by supabase/scripts/sync-brain.sh just before deploy.
+# Source of truth lives at docs/krishna_brain_v3.md; we don't track the copy.
+brain.md

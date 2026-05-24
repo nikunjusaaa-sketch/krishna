@@ -1,0 +1,16 @@
+# Supabase project config — committed so `supabase link` + `supabase functions
+# deploy converse` works out of the box. Replace the project_id with your own
+# after running `supabase link --project-ref <your-ref>`.
+project_id = "krishna"
+
+[api]
+enabled = true
+port = 54321
+schemas = ["public"]
+extra_search_path = ["public"]
+
+[db]
+port = 54322
+
+[functions.converse]
+verify_jwt = true
