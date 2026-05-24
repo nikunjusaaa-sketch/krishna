@@ -12,6 +12,7 @@ import React, { useEffect } from 'react';
 import {
   Easing,
   cancelAnimation,
+  useDerivedValue,
   useSharedValue,
   withRepeat,
   withTiming,
@@ -24,18 +25,20 @@ import { useRoop } from '../lib/ThemeProvider';
  * Faceless cosmic silhouette of Krishna — light + symbol only, never a face.
  *
  * Composition:
- *   - aureole (breathing scale + opacity)
+ *   - aureole (radial gradient core)
  *   - upright glowing flute
  *   - peacock-feather crown arc
  *   - rising particles (gold)
- *   - amplitude pulse ring (driven by `amplitude`, defaults to a slow breath)
+ *   - amplitude pulse ring — when an `amplitude` SharedValue is provided,
+ *     the outer ring's radius and opacity track it. Otherwise a slow
+ *     internal breath drives it.
  *
  * Each roop recolors via the theme accent.
  */
 
 export interface KrishnaSilhouetteProps {
   readonly size: number;
-  /** 0..1 audio amplitude (voice mode). When omitted, a slow breath drives it. */
+  /** 0..1 audio amplitude (voice mode). When omitted, a slow internal breath drives it. */
   readonly amplitude?: SharedValue<number>;
   readonly showFlute?: boolean;
   readonly showFeather?: boolean;
@@ -50,36 +53,46 @@ export function KrishnaSilhouette({
   showParticles = true,
 }: KrishnaSilhouetteProps): React.ReactElement {
   const roop = useRoop();
-  const breath = useSharedValue(0);
-  const particles = useSharedValue(0);
+  const internalBreath = useSharedValue(0);
 
   useEffect(() => {
-    breath.value = 0;
-    breath.value = withRepeat(
+    internalBreath.value = 0;
+    internalBreath.value = withRepeat(
       withTiming(1, { duration: 5400, easing: Easing.inOut(Easing.sin) }),
       -1,
       true,
     );
-    particles.value = 0;
-    particles.value = withRepeat(
-      withTiming(1, { duration: 6800, easing: Easing.linear }),
-      -1,
-      false,
-    );
-    return () => {
-      cancelAnimation(breath);
-      cancelAnimation(particles);
-    };
-  }, [breath, particles]);
+    return () => cancelAnimation(internalBreath);
+  }, [internalBreath]);
 
   const cx = size / 2;
   const cy = size / 2;
   const aureoleR = size * 0.32;
 
-  // We intentionally don't useDerivedValue with Skia's animated values here;
-  // for simplicity we read the current shared values via Skia's `value` prop
-  // pattern using SkiaSharedValue interop. To stay framework-light, we drive
-  // the aureole by a static layered glow + Reanimated-driven outer ring.
+  // Drive the outer pulse ring from `amplitude` if provided, else from
+  // the internal breath. We use Reanimated's `useDerivedValue` to keep all
+  // computation on the UI thread; Skia 1.x natively accepts Reanimated
+  // SharedValues as prop sources.
+  const ringRadius = useDerivedValue<number>(() => {
+    const a = amplitude
+      ? amplitude.value
+      : 0.2 + internalBreath.value * 0.4;
+    return aureoleR * (1.45 + a * 0.45);
+  });
+
+  const ringOpacity = useDerivedValue<number>(() => {
+    const a = amplitude
+      ? amplitude.value
+      : 0.2 + internalBreath.value * 0.4;
+    return 0.25 + a * 0.45;
+  });
+
+  const aureoleScale = useDerivedValue<number>(() => {
+    const a = amplitude
+      ? amplitude.value
+      : 0.5 + internalBreath.value * 0.5;
+    return aureoleR * (1 + a * 0.05);
+  });
 
   // Build symbol paths once
   const flutePath = React.useMemo(() => {
@@ -113,16 +126,27 @@ export function KrishnaSilhouette({
 
   return (
     <Canvas style={{ width: size, height: size }}>
-      {/* Outer pulse ring — subtle, always-on breath */}
+      {/* Soft outer glow */}
       <Group>
         <Circle cx={cx} cy={cy} r={aureoleR * 1.55} color={roop.glow} opacity={0.18}>
           <BlurMask blur={28} style="normal" />
         </Circle>
       </Group>
 
+      {/* Amplitude pulse ring — radius & opacity track Reanimated SharedValue */}
+      <Circle
+        cx={cx}
+        cy={cy}
+        r={ringRadius}
+        color={roop.accent}
+        style="stroke"
+        strokeWidth={1.5}
+        opacity={ringOpacity}
+      />
+
       {/* Aureole core */}
       <Group>
-        <Circle cx={cx} cy={cy} r={aureoleR}>
+        <Circle cx={cx} cy={cy} r={aureoleScale}>
           <RadialGradient
             c={vec(cx, cy)}
             r={aureoleR}
@@ -152,7 +176,7 @@ export function KrishnaSilhouette({
         </Group>
       )}
 
-      {/* Rising particles — a small fixed set, breath-modulated */}
+      {/* Rising particles — fixed positions, color-locked to roop */}
       {showParticles && (
         <Group>
           {Array.from({ length: 7 }).map((_, i) => {
@@ -173,20 +197,6 @@ export function KrishnaSilhouette({
             );
           })}
         </Group>
-      )}
-
-      {/* Amplitude ring — visualization-only placeholder; voice mode wires
-          the real amplitude SharedValue in Checkpoint B. */}
-      {amplitude && (
-        <Circle
-          cx={cx}
-          cy={cy}
-          r={aureoleR * 1.25}
-          color={roop.accent}
-          style="stroke"
-          strokeWidth={1.5}
-          opacity={0.4}
-        />
       )}
     </Canvas>
   );

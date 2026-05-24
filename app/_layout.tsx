@@ -7,6 +7,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { ThemeProvider } from '../lib/ThemeProvider';
 import { getItem, StorageKeys } from '../lib/storage';
+import { ensureAnonUser, isConfigured } from '../lib/supabase';
 import type { RoopId } from '../lib/roops.config';
 import { isRoopId } from '../lib/roops.config';
 
@@ -38,6 +39,14 @@ export default function RootLayout(): React.ReactElement | null {
       setNeedsOnboarding(done !== 'true');
       if (savedRoop && isRoopId(savedRoop)) {
         setInitialRoop(savedRoop);
+      }
+      // Bootstrap anonymous auth so /converse has a JWT. Best-effort: if
+      // Supabase isn't configured yet (dev preview), the chat falls back
+      // to a local canned reply.
+      if (isConfigured()) {
+        ensureAnonUser().catch(() => {
+          /* swallow — will retry on first /converse call */
+        });
       }
       setReady(true);
       SplashScreen.hideAsync().catch(() => {
