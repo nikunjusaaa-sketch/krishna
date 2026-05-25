@@ -1,0 +1,62 @@
+/* Global keyframes — match the Reanimated rhythms in the mobile app. */
+
+@keyframes kr-breath {
+  0% { transform: scale(0.78); opacity: 0.55; }
+  50% { transform: scale(1.10); opacity: 0.9; }
+  100% { transform: scale(0.78); opacity: 0.55; }
+}
+
+@keyframes kr-aureole-breath {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.04); }
+}
+
+@keyframes kr-ring-breath {
+  0%, 100% { opacity: 0.25; transform: scale(1); }
+  50% { opacity: 0.55; transform: scale(1.06); }
+}
+
+@keyframes kr-twinkle {
+  0% { opacity: 0.18; }
+  100% { opacity: 0.6; }
+}
+
+@keyframes kr-drift {
+  0%   { transform: translate(-28px, 28px); }
+  100% { transform: translate(28px, -28px); }
+}
+
+@keyframes kr-fade-in {
+  from { opacity: 0; transform: translateY(14px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes kr-pulse {
+  0%, 100% { transform: scale(1); }
+  50%      { transform: scale(1.05); }
+}
+
+@keyframes kr-spin {
+  to { transform: rotate(360deg); }
+}
+
+/* Reset + smoothing */
+* { box-sizing: border-box; }
+button { font: inherit; color: inherit; cursor: pointer; }
+input, textarea {
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  border: none;
+  outline: none;
+}
+input::placeholder, textarea::placeholder {
+  color: rgba(244,238,222,0.38);
+}
+
+/* Webkit scrollbar in dark glass style */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-thumb {
+  background: rgba(255,255,255,0.12);
+  border-radius: 3px;
+}
